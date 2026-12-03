@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03 03:26 AEST",
+  "generated_at": "2026-12-04 07:24 AEST",
   "periods": [
     "2026-09-30",
     "2026-06-30",
@@ -45744,7 +45744,7 @@
           "inaam": [],
           "est_entry": 72.0362,
           "cur_price": 72.99,
-          "cur_date": "2026-12-01",
+          "cur_date": "2026-12-02",
           "ret": 0.0132,
           "target": null,
           "target_n": null,
@@ -98403,7 +98403,7 @@
           "inaam": [],
           "est_entry": 53.9982,
           "cur_price": 72.99,
-          "cur_date": "2026-12-01",
+          "cur_date": "2026-12-02",
           "ret": 0.3517,
           "target": null,
           "target_n": null,
@@ -139410,7 +139410,7 @@
           "inaam": [],
           "est_entry": 8.1389,
           "cur_price": 15.27,
-          "cur_date": "2026-12-01",
+          "cur_date": "2026-12-02",
           "ret": 0.8762,
           "target": null,
           "target_n": null,
@@ -187107,7 +187107,7 @@
           ],
           "est_entry": 14.8869,
           "cur_price": 15.04,
-          "cur_date": "2026-12-01",
+          "cur_date": "2026-12-03",
           "ret": 0.0103,
           "target": null,
           "target_n": null,
@@ -268579,7 +268579,7 @@
           "inaam": [],
           "est_entry": 60.7619,
           "cur_price": 72.99,
-          "cur_date": "2026-12-01",
+          "cur_date": "2026-12-02",
           "ret": 0.2012,
           "target": null,
           "target_n": null,
@@ -305018,7 +305018,7 @@
             "exit": 9
           },
           "buys": 13,
-          "ret": 0.4238
+          "ret": 0.4242
         },
         {
           "name": "Coatue Management",
@@ -305288,7 +305288,7 @@
             "exit": 1
           },
           "buys": 4,
-          "ret": 0.3257
+          "ret": 0.3293
         },
         {
           "name": "Hound Partners",
@@ -305486,7 +305486,7 @@
             "exit": 13
           },
           "buys": 17,
-          "ret": 0.2913
+          "ret": 0.2916
         },
         {
           "name": "Sands Capital",
@@ -322935,7 +322935,7 @@
           "inaam": [],
           "est_entry": 53.5642,
           "cur_price": 72.99,
-          "cur_date": "2026-12-01",
+          "cur_date": "2026-12-02",
           "ret": 0.3627,
           "target": null,
           "target_n": null,
@@ -361548,8 +361548,8 @@
               "opened": "2025-09-30",
               "opened_before": false,
               "est_entry": 154.3612,
-              "ret": 1.0889,
-              "est_gain": 28748396
+              "ret": 1.1005,
+              "est_gain": 29052831
             },
             {
               "manager": "Southpoint Capital Advisors LP",
@@ -361561,8 +361561,8 @@
               "opened": "2025-06-30",
               "opened_before": false,
               "est_entry": 145.0364,
-              "ret": 1.2232,
-              "est_gain": 26612040
+              "ret": 1.2355,
+              "est_gain": 26879040
             },
             {
               "manager": "Barington Capital",
@@ -361574,8 +361574,8 @@
               "opened": "2025-03-31",
               "opened_before": false,
               "est_entry": 155.5462,
-              "ret": 1.073,
-              "est_gain": 2503557
+              "ret": 1.0845,
+              "est_gain": 2530257
             },
             {
               "manager": "Ancora Advisors",
@@ -361587,8 +361587,8 @@
               "opened": "2024-12-31",
               "opened_before": true,
               "est_entry": 168.1008,
-              "ret": 0.9182,
-              "est_gain": 95697
+              "ret": 0.9288,
+              "est_gain": 96800
             }
           ],
           "sum_weight": 0.0443,
@@ -361598,9 +361598,9 @@
           "conviction_label": "High",
           "inaam": [],
           "est_entry": 154.3612,
-          "cur_price": 322.45,
-          "cur_date": "2026-12-01",
-          "ret": 1.0889,
+          "cur_price": 324.23,
+          "cur_date": "2026-12-02",
+          "ret": 1.1005,
           "target": null,
           "target_n": null,
           "upside": null
