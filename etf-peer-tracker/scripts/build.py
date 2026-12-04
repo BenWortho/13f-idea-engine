@@ -54,7 +54,8 @@ def get_json(url, ua=UA, attempts=3):
             LAST_ERR["e"] = f"HTTP {e.code}: {e.read()[:160]!r}"
             if e.code == 404:
                 return None
-            time.sleep(2.0 * (a + 1))
+            # 429 = Yahoo rate limit: back off properly rather than hammering it
+            time.sleep((20.0 if e.code == 429 else 2.0) * (a + 1))
         except Exception as e:
             LAST_ERR["e"] = repr(e)[:200]
             time.sleep(2.0 * (a + 1))
@@ -76,7 +77,7 @@ def yahoo(sym):
         if j and (j.get("chart") or {}).get("error"):
             LAST_ERR["e"] = str(j["chart"]["error"])[:200]
             break                     # Yahoo answered: the symbol is unknown
-    time.sleep(0.4)
+    time.sleep(1.0)
     try:
         res = j["chart"]["result"][0]
         meta = res.get("meta", {})
