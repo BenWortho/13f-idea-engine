@@ -20,6 +20,7 @@ import gzip
 import json
 import math
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -28,14 +29,20 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 PX = DATA / "prices"
 PX.mkdir(parents=True, exist_ok=True)
-UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+# Same UA the sibling 13F site uses successfully against Yahoo from GitHub Actions.
+UA = "Mozilla/5.0 etf-peer-tracker research-tool"
+UA_ALT = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+          "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
 JUMP = 0.20          # flag any one-day total-return move bigger than this
 
 
 # ---------------------------------------------------------------- fetching
-def get_json(url, attempts=3):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"})
+LAST_ERR = {}
+
+
+def get_json(url, ua=UA, attempts=3):
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/json",
+                                               "Accept-Encoding": "gzip"})
     for a in range(attempts):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
@@ -43,17 +50,33 @@ def get_json(url, attempts=3):
                 if r.headers.get("Content-Encoding") == "gzip":
                     b = gzip.decompress(b)
                 return json.loads(b)
-        except Exception:
-            time.sleep(1.0 * (a + 1))
+        except urllib.error.HTTPError as e:
+            LAST_ERR["e"] = f"HTTP {e.code}: {e.read()[:160]!r}"
+            if e.code == 404:
+                return None
+            time.sleep(2.0 * (a + 1))
+        except Exception as e:
+            LAST_ERR["e"] = repr(e)[:200]
+            time.sleep(2.0 * (a + 1))
     return None
 
 
 def yahoo(sym):
     """{'meta':{...}, 'px':{date: close}, 'div':{date: amount}} or None."""
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}"
-           f"?period1=0&period2={int(time.time())}&interval=1d&events=div%7Csplit")
-    j = get_json(url)
-    time.sleep(0.3)
+    q = urllib.parse.quote(sym)
+    now = int(time.time())
+    j = None
+    for host, ua, span in (("query1", UA, f"period1={now - 20 * 366 * 86400}&period2={now}"),
+                           ("query2", UA_ALT, "range=max"),
+                           ("query1", UA_ALT, "range=10y")):
+        j = get_json(f"https://{host}.finance.yahoo.com/v8/finance/chart/{q}?{span}&interval=1d&events=div%7Csplit",
+                     ua=ua, attempts=2)
+        if j and (j.get("chart") or {}).get("result"):
+            break
+        if j and (j.get("chart") or {}).get("error"):
+            LAST_ERR["e"] = str(j["chart"]["error"])[:200]
+            break                     # Yahoo answered: the symbol is unknown
+    time.sleep(0.4)
     try:
         res = j["chart"]["result"][0]
         meta = res.get("meta", {})
@@ -255,8 +278,9 @@ def main():
         st = {"t": f["t"], "n": f["n"]}
         if not got:
             st["status"] = "no_data"
+            st["err"] = LAST_ERR.get("e")
             status.append(st)
-            print(f"  -- {f['t']:6s} no data")
+            print(f"  -- {f['t']:6s} no data  ({st['err']})")
             continue
         name = " ".join(str(got["meta"].get(k) or "") for k in ("longName", "shortName")).lower()
         st.update(sym=sym, yahoo_name=got["meta"].get("longName") or got["meta"].get("shortName"),
@@ -301,6 +325,9 @@ def main():
                      "note": b.get("note"), "sym": b["sym"], "region": "-"})
         print(f"  ok {b['id']:9s} {b['sym']:9s} {st['first']}..{st['last']}")
 
+    if not any(r["kind"] == "fund" for r in rows):
+        (DATA / "status.json").write_text(json.dumps({"funds": status}, indent=1))
+        raise SystemExit("No fund prices at all - Yahoo unreachable? See data/status.json")
     # The table's "as at" date = the latest ASX close any fund has.
     asof = max(max(series[r["t"]]) for r in rows if r["kind"] == "fund")
     for r in rows:
